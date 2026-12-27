@@ -1,0 +1,16 @@
+# Local design references, mockups, and audio production files
+/audio-source/
+/references/
+/images/
+/design.html
+/design.md
+/progress.json
+
+# Captures written by the browser tests
+/tests/*.jpg
+/tests/*.wav
+
+# Local runtime and tooling files
+__pycache__/
+node_modules/
+/.venv/
