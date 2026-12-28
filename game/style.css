@@ -83,7 +83,7 @@ progress::-webkit-progress-value{background:var(--gold)}
 #cells .lit{background:#27f8f5;box-shadow:0 0 .34rem #13f9ef66}
 #cells.ready .lit{background:gold;box-shadow:0 0 .43rem #ff8c02a9}
 .boost:has(.ready) strong{color:gold}
-.gadget{left:-4.32rem;bottom:-.23rem;width:4rem;height:4rem;display:grid;place-items:center;transform:none;border-bottom:.23rem solid #1ff}
+.gadget{right:21.67rem;bottom:1.75rem;width:4rem;height:4rem;display:grid;place-items:center;border-bottom:.23rem solid #1ff}
 .gadget kbd{position:absolute;left:-.36rem;bottom:-.41rem;color:#18152c;background:cyan;border:0;box-shadow:none;border-radius:0;min-width:1.24rem;height:1.34rem;z-index:1}
 .gadget svg{width:2.9rem;height:2.9rem;transform:skew(12deg)}
 .gadget small{font:1.05rem Condensed;position:absolute;bottom:107%;background:#210f2de6;padding:.19rem .55rem;white-space:nowrap}

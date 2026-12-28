@@ -56,7 +56,7 @@ export async function createView(canvas){
     }
     if(indices.length)panels.push({rgb,indices});
   });
-  let w=0,h=0,finish=false,zoom=0,sway=0,prev,paint;
+  let w=0,h=0,finish=false,zoom=0,sway=0,prev,paint,touch,showGarage;
   let lift=0,weight=0,followSpeed=0;
   const shake=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1;
   return function draw(race,results,dt,garage=false){
@@ -68,12 +68,25 @@ export async function createView(canvas){
         rgb.needsUpdate=true;
       }
     }
-    if(innerWidth!==w||innerHeight!==h||finish!==results){
+    const mobile=document.body.classList.contains('touch');
+    if(innerWidth!==w||innerHeight!==h||finish!==results||touch!==mobile||garage!==showGarage){
       w=innerWidth;h=innerHeight;finish=results;
-      renderer.setPixelRatio(Math.min(2,devicePixelRatio,2304/w));
+      touch=mobile;showGarage=garage;
+      // Bound the offscreen framebuffers on high-density phones and tablets.
+      const limit=touch?Math.sqrt(1280*960/(w*h)):2304/w;
+      renderer.setPixelRatio(Math.min(2,devicePixelRatio,limit));
       renderer.setSize(w,h,false);
-      camera.clearViewOffset();camera.aspect=w/h;
-      if(finish)camera.setViewOffset(w,h,w*.166,0,w,h);
+      camera.clearViewOffset();camera.aspect=w/h;camera.zoom=1;
+      if(touch&&h>=w){
+        // Leave the bottom of the portrait view for the controls.
+        if(garage)camera.zoom=Math.min(.44,.89*w/h);
+        else if(!finish)camera.zoom=clamp(w/h+.18,.62,.88);
+        const shift=garage ? .29 : finish ? .35 : clamp(w/h*.18-.065,.02,.09);
+        camera.setViewOffset(w,h,0,h*shift,w,h);
+      }else if(finish){
+        if(touch&&garage)camera.zoom=Math.min(1,.56*w/h);
+        camera.setViewOffset(w,h,w*.166,0,w,h);
+      }
     }
     if(prev!==race){lift=weight=followSpeed=zoom=sway=0;prev=race}
     podium.visible=finish&&!garage;

@@ -6,22 +6,24 @@ A single-player 3D kart racer for your browser. Race three rivals over three lap
 
 ![Four karts racing through Sunset Canyon](docs/race.jpg)
 
-Play in a desktop browser with WebGL 2 using a keyboard or standard gamepad.
+Play in a WebGL 2 browser on a phone, tablet or computer. Touch controls appear automatically on touch-first devices. Both portrait and landscape work. Landscape gives you a wider view of the track.
 
 ## Controls
 
-| Action | Keyboard | Standard gamepad |
-| --- | --- | --- |
-| Select difficulty or menu action | Arrows | Stick or D-pad |
-| Confirm | Enter | A |
-| Accelerate | W or ↑ | RT |
-| Brake | S or ↓ | LT |
-| Steer | A/D or ←/→ | Left stick |
-| Drift and release | Space | A |
-| Spin after takeoff | Tap Space | Tap A |
-| Use item | X | X |
-| Pause or resume | Esc | Menu |
-| Music | M | Music icon on title screen |
+| Action | Touch | Keyboard | Standard gamepad |
+| --- | --- | --- | --- |
+| Select difficulty or menu action | Tap arrows or buttons | Arrows | Stick or D-pad |
+| Confirm | Tap a button | Enter | A |
+| Accelerate | Automatic | W or ↑ | RT |
+| Brake | Hold Brake | S or ↓ | LT |
+| Steer | Hold or slide between arrows | A/D or ←/→ | Left stick |
+| Drift and release | Hold Drift while steering, then release | Space | A |
+| Spin after takeoff | Tap Spin in place of Drift | Tap Space | Tap A |
+| Use item | Tap the pickup above Drift | X | X |
+| Pause or resume | Tap pause or Resume | Esc | Menu |
+| Music | Music icon on title screen | M | Music icon on title screen |
+
+On touchscreens, steer with your left thumb and use your right thumb to brake, drift or activate a pickup. Release Drift when the meter turns gold to boost. On devices with multiple inputs, use the keyboard or gamepad to hide touch controls and take over acceleration. Tap the screen to switch back.
 
 Press a button to wake a connected controller. Losing window focus pauses driving, rivals and timing until you resume. Sound, music, best lap, paint and difficulty are saved in this browser.
 
@@ -71,6 +73,7 @@ In the GitHub repository, select **Settings → Pages → Source → GitHub Acti
 - `node tests/race.mjs` checks race logic and driver glances with Node 22.12+. `node tests/geometry.mjs` checks for invalid coordinates and prints model triangle counts.
 - `node tests/handling.mjs` checks track length, slow and boosted jump landings, every pickup lane, braking, slipstream, collisions, hazard immunity, steering response and suspension travel.
 - With Playwright available to Node and Chrome installed, start the server on the default port. Run `node tests/play.cjs` for an accelerated three-lap browser test using keyboard and simulated Gamepad API inputs. Run `node tests/preview.cjs` for a real-time launch and pause check. Run `node tests/arcade.cjs` for deterministic browser checks of jumps, spins, power-ups, hazards and contact effects. These write screenshots in `tests/`.
+- With the same browser setup, `node tests/touch.cjs` checks simultaneous touches, sliding between arrows, drift boosts, braking, cancelled input, item use, spins, pause, restart, race completion and phone and tablet layouts.
 - `node tests/scenery.cjs` captures 13 chase-camera views around the circuit and checks for shader errors.
 - `node tests/studio.cjs` captures kart and podium close-ups, `node tests/look.cjs` checks selected viewpoints, `node tests/clearance.cjs` reports rock and pebble vertices above the course, and `node tests/mix.cjs` checks sound decoding and levels.
 - For a physical pad check, confirm stick centering, analog triggers, A-button drift release and Menu pause. Boost and hard impacts request vibration when supported by the pad and browser.

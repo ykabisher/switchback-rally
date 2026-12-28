@@ -1,9 +1,15 @@
 import {sound} from './sound.js';
+import {touchControls} from './touch.js';
 const $=id=>document.getElementById(id);
 const on=(id,fn)=>$(id).onclick=()=>{ $(id).blur();fn();if(!['start','retry','restart','soundBtn'].includes(id))sound.cue('ui') };
 let state='menu',simulation,draw,race,level=Number(localStorage.rallyDifficulty??1);
 let connected=false,layout='keys',buttons=[],selected=-1,clock=performance.now(),accumulator=0;
 const keys=new Set(),names=['Easy','Normal','Hard'];
+const touch=touchControls({
+  pause,
+  use:()=>{if(state==='race')race.use()},
+  spin:()=>{if(state==='race'&&race.me.air)race.spinQueued=true}
+});
 const dt=1/120;
 const pad=n=>String(n).padStart(2,'0');
 const suffix=n=>['','st','nd','rd','th'][n];
@@ -31,6 +37,7 @@ function musicIcon(){
 }
 on('musicBtn',()=>{sound.music=!sound.music;localStorage.rallyMusic=+sound.music;musicIcon()});
 musicIcon();
+$('full').hidden=!document.fullscreenEnabled;
 on('full',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen());
 function hints(mode){
   layout=mode;
@@ -54,6 +61,7 @@ function livery(paint){
 liveries.forEach(id=>on(id,()=>livery(id)));
 livery(liveries.includes(localStorage.rallyPaint)?localStorage.rallyPaint:'lime');
 function screen(next){
+  touch.clear();
   state=next;document.body.dataset.screen=next;selected=-1;
   document.querySelector('.chosen')?.classList.remove('chosen');
   if(next==='garage'){
@@ -87,6 +95,7 @@ window.addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey)return;
   if(e.code==='Tab')return;
   if(document.activeElement.tagName==='BUTTON'&&['Enter','Space'].includes(e.code))return;
+  if(['KeyW','KeyA','KeyS','KeyD','KeyX','Space','Enter','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.code))touch.enable(false);
   if(['Space','ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Enter'].includes(e.code))e.preventDefault();
   keys.add(e.code);if(e.repeat)return;
   if(e.code==='Space'&&state==='race'&&race.me.air)race.spinQueued=true;
@@ -110,6 +119,7 @@ function controls(){
     x<-.57||y<-.57||value(14)>.5||value(12)>.5,
     x>.57||y>.57||value(15)>.5||value(13)>.5];
   const pressed=i=>down[i]&&!buttons[i];
+  if(touch.enabled&&gamepad&&(down.some(Boolean)||Math.abs(x)>.2||value(7)>.1||value(6)>.1))touch.enable(false);
   if(pressed(1)||pressed(3)&&state!=='race')toggle();
   else if(pressed(0))confirmChoice();
   else if(pressed(2)&&state==='race')race.use();
@@ -117,6 +127,7 @@ function controls(){
   else if(pressed(5))change(1);
   buttons=down;
   const key=(a,b)=>+(keys.has(a)||keys.has(b));
+  if(touch.enabled)return {throttle:1-touch.brake,brake:touch.brake,steer:touch.steer,drift:touch.drift};
   return {throttle:key('KeyW','ArrowUp')||value(7),brake:key('KeyS','ArrowDown')||value(6),
     steer:key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')||Math.sign(x)*Math.max(0,(Math.abs(x)-.13)/.87),
     drift:keys.has('Space')||down[0]};
@@ -233,11 +244,16 @@ function hud(){
     gadget.querySelector('use').setAttribute('href',item==='pulse'?'#pulseIcon':item==='nitro'?'#bolt':'#shieldIcon');
     if(item)gadget.animate([{scale:1.24},{scale:1}],{duration:240});
   }
-  gadget.querySelector('small').textContent=c.shield?Math.ceil(c.shield)+' sec':item||'Empty';
+  gadget.querySelector('small').textContent=c.shield?Math.ceil(c.shield)+' sec':item||'Item';
   const tip=$('actionHint'),d=simulation.wrap(c.d);
   const ahead=simulation.jumps.some(x=>x-d>0&&x-d<52);
-  const action=c.trick?'360°':c.air?'Tap '+(connected?'A':'Space')+' to spin':
-    ahead?'Jump • Tap '+(connected?'A':'Space')+' in air':c.draft>.48?'Slipstream':'';
+  const spinKey=touch.enabled?'Spin':connected?'A':'Space';
+  if(touch.enabled){
+    const label=$('drift').querySelector('span'),text=c.air?'Spin':'Drift';
+    if(label.textContent!==text)label.textContent=text;
+  }
+  const action=c.trick?'360°':c.air?(touch.enabled?'Tap Spin!':'Tap '+spinKey+' to spin'):
+    ahead?'Jump • Tap '+spinKey+' in air':c.draft>.48?'Slipstream':'';
   tip.hidden=!action;tip.classList.toggle('air',c.air||c.draft>.48);
   if(tip.textContent!==action)tip.textContent=action;
   const message=$('message');
